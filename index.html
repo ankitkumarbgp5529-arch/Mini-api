@@ -1,0 +1,73 @@
+<!-- ankitkumarbgp@gmail.com -->
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mini API Project</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h1>Mini API Project</h1>
+    
+    <div class="section">
+        <!-- Left Column: Items List -->
+        <div class="column">
+            <h2>1. Items List (from API)</h2>
+            <ul>
+            <?php
+            try {
+                // Dynamic path banaya localhost ko hardcode karne ke bajay
+                $host = $_SERVER['HTTP_HOST'];
+                $url = "http://" . $host . "/mini-api/api/list.php";
+                
+                $response = file_get_contents($url);
+                $result = json_decode($response, true);
+                
+                if (isset($result['status']) && $result['status'] == 'success') {
+                    foreach ($result['data'] as $row) {
+                        echo "<li>#" . $row['id'] . " - " . $row['title'] . "</li>";
+                    }
+                } else {
+                    echo "<li>No data found</li>";
+                }
+            } catch (Exception $e) {
+                echo "<li>Connection Error!</li>";
+            }
+            ?>
+            </ul>
+        </div>
+
+        <!-- Right Column: Greet API Form -->
+        <div class="column">
+            <h2>2. Greet API (with your name)</h2>
+            <form method="GET" action="" class="input-group">
+                <input type="text" name="name" placeholder="Enter your name" value="<?php echo isset($_GET['name']) ? htmlspecialchars($_GET['name']) : ''; ?>">
+                <button type="submit">Send</button>
+            </form>
+
+            <?php
+            // Agar form submit hua hai aur naam khali nahi hai
+            if (isset($_GET['name']) && trim($_GET['name']) != '') {
+                try {
+                    $host = $_SERVER['HTTP_HOST'];
+                    $name_param = urlencode($_GET['name']);
+                    
+                    $greet_url = "http://" . $host . "/mini-api/api/greet.php?name=" . $name_param;
+                    $greet_response = file_get_contents($greet_url);
+                    $greet_data = json_decode($greet_response, true);
+
+                    if (isset($greet_data['status']) && $greet_data['status'] == 'success') {
+                        echo "<div class='response-box'>" . htmlspecialchars($greet_data['message']) . "</div>";
+                    }
+                } catch (Exception $e) {
+                    echo "<div class='response-box' style='background:#fdebd0; border-color:#f5b041; color:#b05b00;'>Greet API Error!</div>";
+                }
+            }
+            ?>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
